@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Умный калькулятор калорий и БЖУ — расчет нормы питания онлайн</title>
+<meta name="description" content="Бесплатный онлайн-калькулятор суточной нормы калорий по формуле Миффлина-Сан Жеора. Дневник питания, расчет БЖУ, трекер воды, генератор меню и ПП-десертов.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-600-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-700-normal.css">
+<style>
+:root{
+  --bg:#f4f7f5;
+  --card:#ffffff;
+  --text:#1a2e28;
+  --muted:#6b7c76;
+  --primary:#2ecc71;
+  --primary-dark:#27ae60;
+  --accent:#ff7a59;
+  --border:#e4ebe7;
+  --shadow:0 8px 24px rgba(20,60,50,.06);
+  --radius:16px;
+  --gold:#f5b301;
+}
+body.dark{
+  --bg:#0f1614;
+  --card:#182220;
+  --text:#e8f0ec;
+  --muted:#8a9a94;
+  --primary:#2ecc71;
+  --primary-dark:#27ae60;
+  --accent:#ff8f73;
+  --border:#22302c;
+  --shadow:0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Inter',system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.5;
+  transition:background .3s,color .3s;
+  -webkit-font-smoothing:antialiased;
+}
+.container{max-width:1100px;margin:0 auto;padding:0 18px}
+/* HEADER */
+header{
+  position:sticky;top:0;z-index:50;
+  background:var(--card);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:saturate(140%) blur(6px);
+}
+.header-inner{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px;max-width:1100px;margin:0 auto;gap:12px;
+}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.logo-mark{
+  width:34px;height:34px;border-radius:10px;
+  background:linear-gradient(135deg,var(--primary),#1abc9c);
+  display:grid;place-items:center;color:#fff;font-weight:700;
+  box-shadow:0 4px 12px rgba(46,204,113,.35);
+}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 12px;border-radius:999px;
+  background:var(--bg);border:1px solid var(--border);
+  font-size:13px;font-weight:600;
+}
+.chip .ico{font-size:15px}
+.chip.points{color:var(--gold)}
+.chip.streak{color:var(--accent)}
+/* NAV */
+nav.tabs{
+  display:flex;gap:6px;padding:10px 18px;
+  max-width:1100px;margin:0 auto;overflow-x:auto;
+  scrollbar-width:none;
+}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab-btn{
+  flex-shrink:0;
+  padding:10px 16px;border-radius:12px;
+  background:transparent;border:1px solid transparent;
+  color:var(--muted);font-weight:600;font-size:14px;
+  cursor:pointer;transition:all .2s;
+  font-family:inherit;
+}
+.tab-btn:hover{color:var(--text);background:var(--bg)}
+.tab-btn.active{
+  background:var(--text);color:var(--card);
+}
+/* SECTIONS */
+main{padding:22px 0 40px}
+.section{display:none;animation:fade .3s ease}
+.section.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:26px;font-weight:700;margin-bottom:6px;letter-spacing:-.02em}
+h2{font-size:20px;font-weight:700;margin-bottom:12px;letter-spacing:-.01em}
+h3{font-size:16px;font-weight:700;margin-bottom:10px}
+.sub{color:var(--muted);margin-bottom:20px;font-size:14px}
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;
+  box-shadow:var(--shadow);margin-bottom:18px;
+}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.grid-2{grid-template-columns:1fr}}
+/* FORM */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--muted)}
+.field input,.field select{
+  width:100%;padding:12px 14px;border-radius:12px;
+  border:1px solid var(--border);background:var(--bg);
+  color:var(--text);font-size:15px;font-family:inherit;
+  transition:border .2s,box-shadow .2s;
+}
+.field input:focus,.field select:focus{
+  outline:none;border-color:var(--primary);
+  box-shadow:0 0 0 4px rgba(46,204,113,.15);
+}
+.seg{display:flex;gap:6px;background:var(--bg);padding:4px;border-radius:12px;border:1px solid var(--border)}
+.seg button{
+  flex:1;padding:10px;border:none;background:transparent;
+  border-radius:9px;font-weight:600;cursor:pointer;
+  color:var(--muted);font-family:inherit;font-size:14px;
+  transition:all .2s;
+}
+.seg button.active{background:var(--card);color:var(--text);box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 20px;border-radius:12px;border:none;
+  background:var(--primary);color:#fff;font-weight:600;
+  cursor:pointer;font-size:15px;font-family:inherit;
+  transition:transform .1s,background .2s,box-shadow .2s;
+  box-shadow:0 4px 14px rgba(46,204,113,.3);
+}
+.btn:hover{background:var(--primary-dark)}
+.btn:active{transform:translateY(1px)}
+.btn.full{width:100%}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--border);box-shadow:none}
+.btn.ghost:hover{background:var(--bg)}
+.btn.accent{background:var(--accent);box-shadow:0 4px 14px rgba(255,122,89,.35)}
+.btn.accent:hover{background:#ff6642}
+.btn.gold{background:var(--gold);box-shadow:0 4px 14px rgba(245,179,1,.35);color:#3a2a00}
+.btn.gold:hover{background:#e0a500}
+.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+/* RESULT */
+.result-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+@media(max-width:600px){.result-grid{grid-template-columns:repeat(2,1fr)}}
+.stat{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:14px;padding:14px;text-align:center;
+}
+.stat .v{font-size:22px;font-weight:700;color:var(--primary)}
+.stat .l{font-size:12px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.04em}
+/* PROGRESS */
+.progress-row{margin-bottom:14px}
+.progress-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.progress-head .name{font-weight:600;font-size:14px}
+.progress-head .val{font-size:13px;color:var(--muted)}
+.bar{
+  height:10px;background:var(--bg);border-radius:999px;
+  overflow:hidden;border:1px solid var(--border);
+}
+.bar > span{
+  display:block;height:100%;border-radius:999px;
+  background:linear-gradient(90deg,var(--primary),#1abc9c);
+  transition:width .4s ease;
+}
+.bar.cal > span{background:linear-gradient(90deg,var(--accent),#ff9a7b)}
+.bar.p > span{background:linear-gradient(90deg,#4a90e2,#6ab0ff)}
+.bar.f > span{background:linear-gradient(90deg,#f5b301,#ffd24a)}
+.bar.c > span{background:linear-gradient(90deg,#9b59b6,#b97fd1)}
+/* FOOD LIST */
+.food-search{
+  width:100%;padding:12px 14px;border-radius:12px;
+  border:1px solid var(--border);background:var(--bg);
+  color:var(--text);font-size:15px;font-family:inherit;
+  margin-bottom:10px;
+}
+.food-list{max-height:320px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;background:var(--bg)}
+.food-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 14px;border-bottom:1px solid var(--border);
+  cursor:pointer;transition:background .15s;gap:10px;
+}
+.food-item:last-child{border-bottom:none}
+.food-item:hover{background:var(--card)}
+.food-item .n{font-weight:600;font-size:14px}
+.food-item .k{font-size:12px;color:var(--muted)}
+/* DIARY */
+.diary-entry{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 14px;background:var(--bg);border:1px solid var(--border);
+  border-radius:12px;margin-bottom:8px;gap:10px;
+}
+.diary-entry .info{flex:1;min-width:0}
+.diary-entry .info .t{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.diary-entry .info .s{font-size:12px;color:var(--muted);margin-top:2px}
+.del-btn{
+  background:transparent;border:none;color:var(--accent);
+  cursor:pointer;font-size:18px;padding:4px 8px;border-radius:8px;
+}
+.del-btn:hover{background:rgba(255,122,89,.1)}
+/* SHOP */
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.shop-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:18px;
+  display:flex;flex-direction:column;gap:10px;
+  transition:transform .2s,box-shadow .2s;
+}
+.shop-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,0,0,.08)}
+.shop-card .emoji{font-size:32px}
+.shop-card h3{margin:0}
+.shop-card p{font-size:13px;color:var(--muted);flex:1}
+.price{
+  display:inline-flex;align-items:center;gap:6px;
+  font-weight:700;color:var(--gold);font-size:15px;
+}
+.owned{
+  display:inline-flex;align-items:center;gap:6px;
+  color:var(--primary);font-weight:600;font-size:14px;
+}
+/* BONUS */
+.bonus-hero{
+  background:linear-gradient(135deg,var(--primary),#1abc9c);
+  color:#fff;border-radius:var(--radius);padding:26px;
+  text-align:center;margin-bottom:18px;
+  box-shadow:0 10px 30px rgba(46,204,113,.3);
+}
+.bonus-hero h2{color:#fff;margin-bottom:6px}
+.bonus-hero .timer{
+  font-size:28px;font-weight:700;margin:10px 0;
+  font-variant-numeric:tabular-nums;
+}
+/* WATER */
+.water-glasses{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.glass{
+  width:44px;height:54px;border-radius:8px 8px 14px 14px;
+  border:2px solid var(--border);background:var(--bg);
+  cursor:pointer;transition:all .2s;position:relative;overflow:hidden;
+}
+.glass.filled{
+  border-color:#4a90e2;
+  background:linear-gradient(180deg,transparent 0%,#4a90e2 100%);
+}
+.glass.filled::after{
+  content:'💧';position:absolute;inset:0;display:grid;place-items:center;
+  font-size:18px;
+}
+/* DESSERTS */
+.dessert{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:14px;padding:14px;margin-bottom:10px;
+}
+.dessert h4{font-size:15px;margin-bottom:4px}
+.dessert .kbju{font-size:12px;color:var(--muted);margin-bottom:6px}
+.dessert .recipe{font-size:13px;color:var(--text);line-height:1.55}
+/* LOCKED */
+.locked{
+  text-align:center;padding:30px 20px;
+  background:var(--bg);border:1px dashed var(--border);
+  border-radius:var(--radius);
+}
+.locked .big{font-size:40px;margin-bottom:10px}
+/* SEO */
+.seo-block{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:26px;margin-top:30px;
+}
+.seo-block h2{margin-bottom:12px}
+.seo-block p{color:var(--muted);margin-bottom:10px;font-size:14px}
+.seo-block ul{margin:10px 0 10px 20px;color:var(--muted);font-size:14px}
+.seo-block li{margin-bottom:4px}
+/* ADS */
+.ad-slot{
+  margin:20px 0;min-height:100px;
+  border:1px dashed var(--border);border-radius:var(--radius);
+  display:grid;place-items:center;color:var(--muted);
+  font-size:12px;background:var(--card);
+}
+/* TOAST */
+.toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);
+  background:var(--text);color:var(--card);
+  padding:12px 20px;border-radius:12px;font-weight:600;font-size:14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.2);
+  transition:transform .3s;z-index:100;
+  max-width:90%;text-align:center;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+/* MODAL */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.5);
+  display:none;align-items:center;justify-content:center;
+  z-index:200;padding:18px;
+}
+.modal-bg.show{display:flex}
+.modal{
+  background:var(--card);border-radius:var(--radius);
+  padding:22px;max-width:420px;width:100%;
+  box-shadow:0 20px 60px rgba(0,0,0,.3);
+}
+.modal h3{margin-bottom:10px}
+.modal .actions{display:flex;gap:10px;margin-top:14px}
+.modal .actions .btn{flex:1}
+footer{
+  text-align:center;padding:20px;color:var(--muted);font-size:13px;
+  border-top:1px solid var(--border);margin-top:30px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-mark">К</div>
+      <span>КалориУм</span>
+    </div>
+    <div class="stats">
+      <div class="chip points"><span class="ico">⭐</span><span id="pointsVal">0</span> баллов</div>
+      <div class="chip streak"><span class="ico">🔥</span><span id="streakVal">0</span> дн.</div>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab-btn active" data-tab="calc">🧮 Калькулятор</button>
+    <button class="tab-btn" data-tab="diary">🍽 Дневник</button>
+    <button class="tab-btn" data-tab="shop">🛒 Магазин</button>
+    <button class="tab-btn" data-tab="extra">✨ Возможности</button>
+  </nav>
+</header>
+
+<main class="container">
+
+  <!-- КАЛЬКУЛЯТОР -->
+  <section class="section active" id="sec-calc">
+    <h1>Рассчитай свою норму калорий и БЖУ</h1>
+    <p class="sub">Точный расчет по формуле Миффлина — Сан Жеора с учетом цели и активности</p>
+
+    <div class="card">
+      <div class="field">
+        <label>Пол</label>
+        <div class="seg" id="genderSeg">
+          <button type="button" class="active" data-val="male">Мужской</button>
+          <button type="button" data-val="female">Женский</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Возраст (лет)</label>
+          <input type="number" id="age" value="30" min="10" max="100">
+        </div>
+        <div class="field">
+          <label>Рост (см)</label>
+          <input type="number" id="height" value="175" min="100" max="230">
+        </div>
+        <div class="field">
+          <label>Вес (кг)</label>
+          <input type="number" id="weight" value="70" min="30" max="250">
+        </div>
+        <div class="field">
+          <label>Уровень активности</label>
+          <select id="activity">
+            <option value="1.2">Минимальный (сидячий образ)</option>
+            <option value="1.375">Низкий (1–3 тренировки/нед)</option>
+            <option value="1.55" selected>Средний (3–5 тренировок/нед)</option>
+            <option value="1.725">Высокий (6–7 тренировок/нед)</option>
+            <option value="1.9">Очень высокий (физ. работа)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Цель</label>
+        <div class="seg" id="goalSeg">
+          <button type="button" data-val="lose">Похудение</button>
+          <button type="button" class="active" data-val="maintain">Поддержание</button>
+          <button type="button" data-val="gain">Набор массы</button>
+        </div>
+      </div>
+      <button class="btn full" id="calcBtn">Рассчитать норму</button>
+
+      <div id="calcResult" style="display:none;margin-top:18px">
+        <h3>Твоя суточная норма</h3>
+        <div class="result-grid">
+          <div class="stat"><div class="v" id="rCal">—</div><div class="l">Ккал</div></div>
+          <div class="stat"><div class="v" id="rP">—</div><div class="l">Белки, г</div></div>
+          <div class="stat"><div class="v" id="rF">—</div><div class="l">Жиры, г</div></div>
+          <div class="stat"><div class="v" id="rC">—</div><div class="l">Углеводы, г</div></div>
+        </div>
+        <button class="btn ghost full" style="margin-top:14px" id="applyBtn">Применить в дневнике</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ДНЕВНИК -->
+  <section class="section" id="sec-diary">
+    <h1>Дневник питания</h1>
+    <p class="sub">Следи, сколько калорий и БЖУ ты съел за сегодня</p>
+
+    <div class="card">
+      <h3>Прогресс за день</h3>
+      <div class="progress-row">
+        <div class="progress-head"><span class="name">🔥 Калории</span><span class="val" id="pCalTxt">0 / 0 ккал</span></div>
+        <div class="bar cal"><span id="pCal" style="width:0%"></span></div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-head"><span class="name">🥩 Белки</span><span class="val" id="pPTxt">0 / 0 г</span></div>
+        <div class="bar p"><span id="pP" style="width:0%"></span></div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-head"><span class="name">🥑 Жиры</span><span class="val" id="pFTxt">0 / 0 г</span></div>
+        <div class="bar f"><span id="pF" style="width:0%"></span></div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-head"><span class="name">🍞 Углеводы</span><span class="val" id="pCTxt">0 / 0 г</span></div>
+        <div class="bar c"><span id="pC" style="width:0%"></span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Добавить продукт</h3>
+      <input type="text" class="food-search" id="foodSearch" placeholder="🔍 Поиск продукта...">
+      <div class="food-list" id="foodList"></div>
+
+      <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+        <h3>Или введите свой продукт</h3>
+        <div class="grid-2">
+          <div class="field"><label>Название</label><input type="text" id="customName" placeholder="Например: протеиновый коктейль"></div>
+          <div class="field"><label>Вес (г)</label><input type="number" id="customWeight" placeholder="100" min="1"></div>
+          <div class="field"><label>Ккал на 100г</label><input type="number" id="customCal" placeholder="0"></div>
+          <div class="field"><label>Белки на 100г</label><input type="number" id="customP" placeholder="0"></div>
+          <div class="field"><label>Жиры на 100г</label><input type="number" id="customF" placeholder="0"></div>
+          <div class="field"><label>Углеводы на 100г</label><input type="number" id="customC" placeholder="0"></div>
+        </div>
+        <button class="btn full" id="addCustomBtn">Добавить свой продукт</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Съедено сегодня</h3>
+      <div id="diaryList"></div>
+      <button class="btn ghost full" id="clearDiaryBtn" style="margin-top:10px">Очистить дневник</button>
+    </div>
+  </section>
+
+  <!-- МАГАЗИН -->
+  <section class="section" id="sec-shop">
+    <h1>Магазин бонусов</h1>
+    <p class="sub">Трать накопленные баллы на полезные функции. Покупки сохраняются навсегда.</p>
+
+    <div class="bonus-hero">
+      <h2>🎁 Ежедневный бонус</h2>
+      <div>Заходи каждый день и получай <b>+15 баллов</b></div>
+      <div class="timer" id="bonusTimer">—</div>
+      <button class="btn gold" id="claimBonusBtn" style="display:none">Забрать +15 баллов</button>
+      <div id="bonusStatus" style="margin-top:8px;font-size:14px;opacity:.9"></div>
+    </div>
+
+    <div class="shop-grid" id="shopGrid"></div>
+  </section>
+
+  <!-- ВОЗМОЖНОСТИ -->
+  <section class="section" id="sec-extra">
+    <h1>Разблокированные возможности</h1>
+    <p class="sub">Функции, которые ты купил в магазине бонусов</p>
+
+    <div id="waterBlock"></div>
+    <div id="menuBlock"></div>
+    <div id="dessertsBlock"></div>
+  </section>
+
+  <!-- SEO -->
+  <div class="seo-block">
+    <h2>Как работает расчет калорий и БЖУ</h2>
+    <p>Наш умный калькулятор калорий использует формулу Миффлина — Сан Жеора — один из самых точных научных методов расчета суточной нормы энергии. Формула учитывает ваш пол, возраст, рост, вес и уровень физической активности, чтобы определить базовый уровень метаболизма (BMR) и общие энергозатраты (TDEE).</p>
+    <p>В зависимости от выбранной цели — похудение, поддержание веса или набор мышечной массы — калькулятор автоматически корректирует итоговую калорийность: при похудении создается дефицит 20%, при наборе массы — профицит 20%.</p>
+    <p>Распределение БЖУ (белков, жиров и углеводов) выполняется по оптимальной схеме: <b>30% калорий из белков, 30% из жиров, 40% из углеводов</b>. Это обеспечивает сбалансированное питание для большинства людей.</p>
+    <p><b>Возможности сервиса:</b></p>
+    <ul>
+      <li>Точный расчет суточной нормы калорий онлайн</li>
+      <li>Дневник питания с базой из 50 популярных продуктов</li>
+      <li>Автоматический расчет БЖУ с учетом цели</li>
+      <li>Визуальные шкалы прогресса за день</li>
+      <li>Калькулятор нормы воды (после разблокировки)</li>
+      <li>Умный генератор меню на день (после разблокировки)</li>
+      <li>База ПП-десертов с рецептами и КБЖУ (после разблокировки)</li>
+    </ul>
+    <p>Все данные сохраняются локально в вашем браузере — мы не передаем личную информацию на сервер. Сервис подходит для здорового похудения, набора мышечной массы и поддержания формы.</p>
+  </div>
+
+  <!-- РЕКЛАМНЫЕ БЛОКИ РСЯ -->
+  <!-- Блок для вставки кода рекламы РСЯ №1 -->
+  <div class="ad-slot" id="ad-slot-1">
+    <!-- Сюда вставьте код рекламы РСЯ (Яндекс.Директ) -->
+    <span>Место для рекламы РСЯ №1</span>
+  </div>
+
+  <!-- Блок для вставки кода рекламы РСЯ №2 -->
+  <div class="ad-slot" id="ad-slot-2">
+    <!-- Сюда вставьте код рекламы РСЯ (Яндекс.Директ) -->
+    <span>Место для рекламы РСЯ №2</span>
+  </div>
+
+</main>
+
+<footer>© 2026 КалориУм — умный помощник в питании. Все расчеты носят рекомендательный характер.</footer>
+
+<!-- МОДАЛКА ДОБАВЛЕНИЯ ПРОДУКТА -->
+<div class="modal-bg" id="addFoodModal">
+  <div class="modal">
+    <h3 id="modalFoodName">Продукт</h3>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:10px" id="modalFoodKbju"></div>
+    <div class="field">
+      <label>Сколько грамм добавить?</label>
+      <input type="number" id="modalGrams" placeholder="100" min="1" value="100">
+    </div>
+    <div class="actions">
+      <button class="btn ghost" id="modalCancel">Отмена</button>
+      <button class="btn" id="modalAdd">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ ДАННЫЕ ============ */
+const FOODS = [
+  {n:"Гречка вареная",c:110,p:4.5,f:2.3,cb:21},
+  {n:"Куриная грудка",c:113,p:23.6,f:1.9,cb:0},
+  {n:"Яйцо куриное",c:157,p:12.7,f:11.5,cb:0.7},
+  {n:"Банан",c:95,p:1.5,f:0.2,cb:21},
+  {n:"Овсянка на воде",c:88,p:3,f:1.7,cb:15},
+  {n:"Рис белый вареный",c:130,p:2.2,f:0.5,cb:28},
+  {n:"Творог 5%",c:121,p:17,f:5,cb:1.8},
+  {n:"Говядина вареная",c:254,p:25.8,f:16.8,cb:0},
+  {n:"Лосось запеченный",c:208,p:20,f:13.6,cb:0},
+  {n:"Свинина нежирная",c:242,p:19,f:18,cb:0},
+  {n:"Индейка (грудка)",c:104,p:23.5,f:1,cb:0},
+  {n:"Кефир 1%",c:40,p:3,f:1,cb:4},
+  {n:"Молоко 2.5%",c:52,p:2.8,f:2.5,cb:4.7},
+  {n:"Сыр Российский",c:363,p:24,f:29,cb:0},
+  {n:"Хлеб ржаной",c:174,p:6.6,f:1.2,cb:34},
+  {n:"Макароны вареные",c:157,p:5.5,f:1.1,cb:31},
+  {n:"Картофель вареный",c:82,p:2,f:0.4,cb:17},
+  {n:"Капуста белокочанная",c:27,p:1.8,f:0.1,cb:5.8},
+  {n:"Морковь",c:35,p:1.3,f:0.1,cb:7},
+  {n:"Огурцы свежие",c:15,p:0.8,f:0.1,cb:2.8},
+  {n:"Помидоры",c:20,p:1.1,f:0.2,cb:3.7},
+  {n:"Яблоко",c:52,p:0.4,f:0.4,cb:10},
+  {n:"Груша",c:57,p:0.4,f:0.3,cb:10.9},
+  {n:"Апельсин",c:43,p:0.9,f:0.2,cb:8.1},
+  {n:"Клубника",c:41,p:0.8,f:0.4,cb:7.5},
+  {n:"Авокадо",c:160,p:2,f:15,cb:1.8},
+  {n:"Миндаль",c:579,p:21,f:50,cb:9},
+  {n:"Грецкий орех",c:654,p:15,f:65,cb:7},
+  {n:"Мёд",c:329,p:0.8,f:0,cb:81},
+  {n:"Тёмный шоколад 70%",c:520,p:8,f:35,cb:40},
+  {n:"Йогурт натуральный",c:60,p:5,f:3.2,cb:3.5},
+  {n:"Сметана 15%",c:158,p:2.6,f:15,cb:3},
+  {n:"Масло сливочное",c:748,p:0.5,f:82.5,cb:0.8},
+  {n:"Масло оливковое",c:898,p:0,f:99.8,cb:0},
+  {n:"Фасоль вареная",c:123,p:8.7,f:0.5,cb:22},
+  {n:"Чечевица вареная",c:116,p:9,f:0.4,cb:20},
+  {n:"Грибы шампиньоны",c:27,p:4.3,f:1,cb:0.1},
+  {n:"Лук репчатый",c:41,p:1.4,f:0,cb:9},
+  {n:"Болгарский перец",c:27,p:1.3,f:0,cb:5.3},
+  {n:"Кабачки",c:24,p:0.6,f:0.3,cb:4.6},
+  {n:"Тыква",c:22,p:1,f:0.1,cb:4.4},
+  {n:"Свёкла вареная",c:49,p:1.8,f:0,cb:10.8},
+  {n:"Кукуруза вареная",c:123,p:4.1,f:2.3,cb:22.5},
+  {n:"Виноград",c:65,p:0.6,f:0.2,cb:16},
+  {n:"Арбуз",c:27,p:0.6,f:0.1,cb:5.8},
+  {n:"Ананас",c:49,p:0.4,f:0.2,cb:10.6},
+  {n:"Киви",c:48,p:1,f:0.6,cb:8},
+  {n:"Греческий йогурт",c:80,p:8,f:4,cb:3.5},
+  {n:"Тунец в собственном соку",c:96,p:21.5,f:1,cb:0},
+  {n:"Протеиновый коктейль",c:120,p:24,f:1.5,cb:3}
+];
+
+const SHOP_ITEMS = [
+  {id:"dark",emoji:"🌙",title:"Тёмная тема",desc:"Приятный для глаз тёмный режим интерфейса.",price:20},
+  {id:"water",emoji:"💧",title:"Калькулятор воды",desc:"Расчет суточной нормы воды и трекер выпитых стаканов.",price:30},
+  {id:"menu",emoji:"🍱",title:"Умное меню на день",desc:"Автоматический подбор рациона под вашу норму калорий.",price:50},
+  {id:"desserts",emoji:"🍰",title:"10 ПП-десертов",desc:"Секретная база полезных десертов с рецептами и КБЖУ.",price:70}
+];
+
+const DESSERTS = [
+  {n:"Протеиновые панкейки",kbju:"180 ккал | Б:20 Ж:4 У:15",r:"1 банан + 2 яйца + 30г протеина + 20г овсянки. Смешать, жарить на антипригарной сковороде 2 мин с каждой стороны."},
+  {n:"Чиа-пудинг с ягодами",kbju:"165 ккал | Б:6 Ж:8 У:16",r:"3 ст.л. семян чиа + 200мл кокосового молока + 1 ч.л. мёда. Оставить на ночь в холодильнике. Утром добавить ягоды."},
+  {n:"Творожный мусс с какао",kbju:"145 ккал | Б:18 Ж:3 У:10",r:"150г творога 0% + 1 ч.л. какао + подсластитель. Взбить блендером до однородности. Охладить 30 мин."},
+  {n:"Запечённые яблоки с корицей",kbju:"110 ккал | Б:1 Ж:1 У:25",r:"Яблоко без сердцевины посыпать корицей, запекать 20 мин при 180°C. Можно добавить 1 ч.л. мёда."},
+  {n:"Овсяное печенье ПП",kbju:"175 ккал | Б:5 Ж:6 У:26",r:"80г овсянки + 1 банан + 1 яйцо + горсть изюма. Перемешать, выложить ложкой, запекать 15 мин при 180°C."},
+  {n:"Йогуртовое парфе",kbju:"150 ккал | Б:10 Ж:4 У:20",r:"Слоями: греческий йогурт + ягоды + 1 ст.л. гранолы + 1 ч.л. мёда. Повторить 2–3 слоя."},
+  {n:"Банановое мороженое",kbju:"120 ккал | Б:2 Ж:1 У:28",r:"2 замороженных банана взбить в блендере до кремовой консистенции. Можно добавить какао или ягоды."},
+  {n:"Творожная запеканка",kbju:"160 ккал | Б:16 Ж:5 У:12",r:"200г творога + 1 яйцо + 2 ст.л. манки + подсластитель. Запекать 25 мин при 180°C."},
+  {n:"Шоколадный авокадо-мусс",kbju:"195 ккал | Б:3 Ж:14 У:18",r:"1 спелый авокадо + 2 ст.л. какао + 1 ст.л. мёда + щепотка ванили. Взбить блендером."},
+  {n:"Ягодный сорбет",kbju:"85 ккал | Б:1 Ж:0 У:20",r:"200г замороженных ягод + 1 ст.л. лимонного сока + подсластитель. Взбить в блендере до однородности."}
+];
+
+/* ============ СОСТОЯНИЕ ============ */
+const LS = {
+  get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))
+};
+
+let state = {
+  gender: LS.get('gender','male'),
+  goal: LS.get('goal','maintain'),
+  norm: LS.get('norm',{cal:0,p:0,f:0,c:0}),
+  diary: LS.get('diary_'+todayKey(),[]),
+  points: LS.get('points',0),
+  streak: LS.get('streak',0),
+  lastBonus: LS.get('lastBonus',0),
+  unlocked: LS.get('unlocked',[]),
+  water: LS.get('water_'+todayKey(),0)
+};
+
+function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function save(){
+  LS.set('gender',state.gender);LS.set('goal',state.goal);LS.set('norm',state.norm);
+  LS.set('diary_'+todayKey(),state.diary);LS.set('points',state.points);
+  LS.set('streak',state.streak);LS.set('lastBonus',state.lastBonus);
+  LS.set('unlocked',state.unlocked);LS.set('water_'+todayKey(),state.water);
+}
+
+/* ============ UI ХЕЛПЕРЫ ============ */
+function $(s){return document.querySelector(s)}
+function $$(s){return document.querySelectorAll(s)}
+function toast(msg){
+  const t=$('#toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._tm);t._tm=setTimeout(()=>t.classList.remove('show'),2500);
+}
+function updateHeader(){
+  $('#pointsVal').textContent=state.points;
+  $('#streakVal').textContent=state.streak;
+}
+
+/* ============ ТАБЫ ============ */
+$$('#tabs .tab-btn').forEach(b=>{
+  b.onclick=()=>{
+    $$('#tabs .tab-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    $$('.section').forEach(s=>s.classList.remove('active'));
+    $('#sec-'+b.dataset.tab).classList.add('active');
+  };
+});
+
+/* ============ СЕГМЕНТЫ ============ */
+function setupSeg(id,key){
+  const seg=$('#'+id);
+  seg.querySelectorAll('button').forEach(b=>{
+    b.onclick=()=>{
+      seg.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      state[key]=b.dataset.val;save();
+    };
+    if(b.dataset.val===state[key])b.classList.add('active');
+    else b.classList.remove('active');
+  });
+}
+setupSeg('genderSeg','gender');
+setupSeg('goalSeg','goal');
+
+/* ============ КАЛЬКУЛЯТОР ============ */
+$('#calcBtn').onclick=()=>{
+  const age=+$('#age').value, h=+$('#height').value, w=+$('#weight').value;
+  const act=+$('#activity').value;
+  if(!age||!h||!w){toast('Заполните все поля');return}
+  let bmr = 10*w + 6.25*h - 5*age;
+  bmr += state.gender==='male'?5:-161;
+  let tdee = bmr*act;
+  if(state.goal==='lose')tdee*=0.8;
+  else if(state.goal==='gain')tdee*=1.2;
+  const cal=Math.round(tdee);
+  const p=Math.round(cal*0.3/4);
+  const f=Math.round(cal*0.3/9);
+  const c=Math.round(cal*0.4/4);
+  state.norm={cal,p,f,c};save();
+  $('#rCal').textContent=cal;
+  $('#rP').textContent=p;
+  $('#rF').textContent=f;
+  $('#rC').textContent=c;
+  $('#calcResult').style.display='block';
+  toast('Норма рассчитана!');
+};
+
+$('#applyBtn').onclick=()=>{
+  toast('Норма применена к дневнику');
+  renderDiary();
+};
+
+/* ============ ДНЕВНИК ============ */
+function renderFoodList(filter=''){
+  const list=$('#foodList');list.innerHTML='';
+  const f=filter.toLowerCase().trim();
+  const arr=FOODS.filter(x=>!f||x.n.toLowerCase().includes(f));
+  if(!arr.length){list.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted)">Ничего не найдено</div>';return}
+  arr.forEach(food=>{
+    const el=document.createElement('div');
+    el.className='food-item';
+    el.innerHTML=`<div><div class="n">${food.n}</div><div class="k">${food.c} ккал · Б${food.p} · Ж${food.f} · У${food.cb}</div></div><span style="color:var(--primary);font-size:20px">+</span>`;
+    el.onclick=()=>openAddModal(food);
+    list.appendChild(el);
+  });
+}
+$('#foodSearch').oninput=e=>renderFoodList(e.target.value);
+renderFoodList();
+
+let currentFood=null;
+function openAddModal(food){
+  currentFood=food;
+  $('#modalFoodName').textContent=food.n;
+  $('#modalFoodKbju').textContent=`На 100г: ${food.c} ккал · Б${food.p} · Ж${food.f} · У${food.cb}`;
+  $('#modalGrams').value=100;
+  $('#addFoodModal').classList.add('show');
+}
+$('#modalCancel').onclick=()=>$('#addFoodModal').classList.remove('show');
+$('#modalAdd').onclick=()=>{
+  const g=+$('#modalGrams').value;
+  if(!g||g<=0){toast('Укажите вес');return}
+  const k=g/100;
+  state.diary.push({
+    name:currentFood.n,grams:g,
+    cal:Math.round(currentFood.c*k),
+    p:+(currentFood.p*k).toFixed(1),
+    f:+(currentFood.f*k).toFixed(1),
+    c:+(currentFood.cb*k).toFixed(1)
+  });
+  save();renderDiary();
+  $('#addFoodModal').classList.remove('show');
+  toast('Продукт добавлен');
+};
+
+$('#addCustomBtn').onclick=()=>{
+  const name=$('#customName').value.trim();
+  const g=+$('#customWeight').value;
+  const cal=+$('#customCal').value||0;
+  const p=+$('#customP').value||0;
+  const f=+$('#customF').value||0;
+  const c=+$('#customC').value||0;
+  if(!name||!g){toast('Укажите название и вес');return}
+  const k=g/100;
+  state.diary.push({
+    name,grams:g,
+    cal:Math.round(cal*k),
+    p:+(p*k).toFixed(1),f:+(f*k).toFixed(1),c:+(c*k).toFixed(1)
+  });
+  save();renderDiary();
+  ['customName','customWeight','customCal','customP','customF','customC'].forEach(id=>$('#'+id).value='');
+  toast('Продукт добавлен');
+};
+
+$('#clearDiaryBtn').onclick=()=>{
+  if(!confirm('Очистить дневник за сегодня?'))return;
+  state.diary=[];save();renderDiary();
+};
+
+function renderDiary(){
+  const list=$('#diaryList');list.innerHTML='';
+  if(!state.diary.length){
+    list.innerHTML='<div style="text-align:center;color:var(--muted);padding:20px">Пока ничего не добавлено</div>';
+  } else {
+    state.diary.forEach((it,i)=>{
+      const el=document.createElement('div');
+      el.className='diary-entry';
+      el.innerHTML=`<div class="info"><div class="t">${it.name}</div><div class="s">${it.grams}г · ${it.cal} ккал · Б${it.p} · Ж${it.f} · У${it.c}</div></div><button class="del-btn" data-i="${i}">✕</button>`;
+      list.appendChild(el);
+    });
+    list.querySelectorAll('.del-btn').forEach(b=>{
+      b.onclick=()=>{state.diary.splice(+b.dataset.i,1);save();renderDiary()};
+    });
+  }
+  // прогресс
+  const tot=state.diary.reduce((a,x)=>({cal:a.cal+x.cal,p:a.p+x.p,f:a.f+x.f,c:a.c+x.c}),{cal:0,p:0,f:0,c:0});
+  const n=state.norm;
+  const setBar=(id,txtId,cur,max,unit)=>{
+    const pct=max?Math.min(100,cur/max*100):0;
+    $('#'+id).style.width=pct+'%';
+    $('#'+txtId).textContent=`${Math.round(cur)} / ${max} ${unit} · осталось ${Math.max(0,Math.round(max-cur))}`;
+  };
+  setBar('pCal','pCalTxt',tot.cal,n.cal,'ккал');
+  setBar('pP','pPTxt',tot.p,n.p,'г');
+  setBar('pF','pFTxt',tot.f,n.f,'г');
+  setBar('pC','pCTxt',tot.c,n.c,'г');
+}
+renderDiary();
+
+/* ============ БОНУСЫ ============ */
+const BONUS_INTERVAL=24*60*60*1000;
+const STREAK_WINDOW=48*60*60*1000;
+
+function updateBonus(){
+  const now=Date.now();
+  const last=state.lastBonus;
+  const diff=last+BONUS_INTERVAL-now;
+  if(diff<=0){
+    $('#bonusTimer').textContent='Доступно!';
+    $('#claimBonusBtn').style.display='inline-flex';
+    $('#bonusStatus').textContent='';
+  } else {
+    const h=Math.floor(diff/3600000);
+    const m=Math.floor((diff%3600000)/60000);
+    const s=Math.floor((diff%60000)/1000);
+    $('#bonusTimer').textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    $('#claimBonusBtn').style.display='none';
+    $('#bonusStatus').textContent='До следующего бонуса';
+  }
+}
+setInterval(updateBonus,1000);
+updateBonus();
+
+$('#claimBonusBtn').onclick=()=>{
+  const now=Date.now();
+  const sinceLast=now-state.lastBonus;
+  state.points+=15;
+  if(state.lastBonus===0){
+    state.streak=1;
+  } else if(sinceLast<=STREAK_WINDOW){
+    state.streak+=1;
+  } else {
+    state.streak=1;
+  }
+  state.lastBonus=now;
+  save();updateHeader();updateBonus();renderShop();
+  toast(`+15 баллов! Стрик: ${state.streak} 🔥`);
+};
+
+/* ============ МАГАЗИН ============ */
+function renderShop(){
+  const g=$('#shopGrid');g.innerHTML='';
+  SHOP_ITEMS.forEach(it=>{
+    const owned=state.unlocked.includes(it.id);
+    const el=document.createElement('div');
+    el.className='shop-card';
+    el.innerHTML=`
+      <div class="emoji">${it.emoji}</div>
+      <h3>${it.title}</h3>
+      <p>${it.desc}</p>
+      ${owned
+        ? `<div class="owned">✓ Разблокировано</div>`
+        : `<div class="price">⭐ ${it.price} баллов</div>
+           <button class="btn full" data-id="${it.id}" ${state.points<it.price?'disabled':''}>Купить</button>`
+      }`;
+    g.appendChild(el);
+  });
+  g.querySelectorAll('button[data-id]').forEach(b=>{
+    b.onclick=()=>buyItem(b.dataset.id);
+  });
+}
+function buyItem(id){
+  const it=SHOP_ITEMS.find(x=>x.id===id);
+  if(!it||state.unlocked.includes(id))return;
+  if(state.points<it.price){toast('Недостаточно баллов');return}
+  state.points-=it.price;
+  state.unlocked.push(id);
+  save();updateHeader();renderShop();renderExtras();
+  if(id==='dark')document.body.classList.add('dark');
+  toast(`Разблокировано: ${it.title}`);
+}
+renderShop();
+
+/* ============ РАЗБЛОКИРОВАННЫЕ ФУНКЦИИ ============ */
+function renderExtras(){
+  // Тёмная тема — применяется сразу
+  if(state.unlocked.includes('dark'))document.body.classList.add('dark');
+
+  // ВОДА
+  const wb=$('#waterBlock');
+  if(state.unlocked.includes('water')){
+    const normL = state.norm.cal ? Math.round(state.norm.cal/30*0.03*10)/10 : 2;
+    const glasses=Math.round(normL/0.25);
+    wb.innerHTML=`
+      <div class="card">
+        <h3>💧 Калькулятор воды</h3>
+        <p class="sub">Твоя норма: <b>${normL} л</b> в день (${glasses} стаканов по 250мл)</p>
+        <div class="water-glasses" id="waterGlasses"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+          <div>Выпито: <b id="waterCount">${state.water}</b> / ${glasses} стаканов</div>
+          <button class="btn ghost" id="resetWater">Сброс</button>
+        </div>
+      </div>`;
+    const wg=$('#waterGlasses');
+    for(let i=0;i<glasses;i++){
+      const g=document.createElement('div');
+      g.className='glass'+(i<state.water?' filled':'');
+      g.onclick=()=>{
+        state.water = i<state.water ? i : i+1;
+        save();renderExtras();
+      };
+      wg.appendChild(g);
+    }
+    $('#resetWater').onclick=()=>{state.water=0;save();renderExtras()};
+  } else {
+    wb.innerHTML=`<div class="card"><div class="locked"><div class="big">💧</div><h3>Калькулятор воды</h3><p class="sub">Разблокируйте в магазине за 30 баллов</p></div></div>`;
+  }
+
+  // МЕНЮ
+  const mb=$('#menuBlock');
+  if(state.unlocked.includes('menu')){
+    mb.innerHTML=`
+      <div class="card">
+        <h3>🍱 Умное меню на день</h3>
+        <p class="sub">Автоматически подберем завтрак, обед и ужин под вашу норму (${state.norm.cal} ккал)</p>
+        <button class="btn full" id="genMenuBtn">Сгенерировать меню</button>
+        <div id="menuResult"></div>
+      </div>`;
+    $('#genMenuBtn').onclick=generateMenu;
+  } else {
+    mb.innerHTML=`<div class="card"><div class="locked"><div class="big">🍱</div><h3>Умное меню</h3><p class="sub">Разблокируйте в магазине за 50 баллов</p></div></div>`;
+  }
+
+  // ДЕСЕРТЫ
+  const db=$('#dessertsBlock');
+  if(state.unlocked.includes('desserts')){
+    let html=`<div class="card"><h3>🍰 Секретная база ПП-десертов</h3><p class="sub">10 полезных десертов с рецептами</p>`;
+    DESSERTS.forEach((d,i)=>{
+      html+=`<div class="dessert"><h4>${i+1}. ${d.n}</h4><div class="kbju">${d.kbju}</div><div class="recipe">${d.r}</div></div>`;
+    });
+    html+=`</div>`;
+    db.innerHTML=html;
+  } else {
+    db.innerHTML=`<div class="card"><div class="locked"><div class="big">🍰</div><h3>10 ПП-десертов</h3><p class="sub">Разблокируйте в магазине за 70 баллов</p></div></div>`;
+  }
+}
+
+function generateMenu(){
+  if(!state.norm.cal){toast('Сначала рассчитайте норму');return}
+  const target=state.norm.cal;
+  const breakfastTarget=Math.round(target*0.25);
+  const lunchTarget=Math.round(target*0.4);
+  const dinnerTarget=Math.round(target*0.35);
+
+  function pickMeal(targetCal){
+    const pool=[...FOODS];
+    const picks=[];
+    let cur=0;
+    let attempts=0;
+    while(cur<targetCal*0.9 && attempts<20){
+      attempts++;
+      const available=pool.filter(f=>!picks.find(p=>p.name===f.n));
+      if(!available.length)break;
+      const f=available[Math.floor(Math.random()*available.length)];
+      const grams=Math.min(400,Math.max(50,Math.round((targetCal-cur)/f.c*100)));
+      const k=grams/100;
+      picks.push({name:f.n,grams,cal:Math.round(f.c*k),p:+(f.p*k).toFixed(1),f:+(f.f*k).toFixed(1),c:+(f.cb*k).toFixed(1)});
+      cur+=Math.round(f.c*k);
+    }
+    return picks;
+  }
+
+  const b=pickMeal(breakfastTarget);
+  const l=pickMeal(lunchTarget);
+  const d=pickMeal(dinnerTarget);
+
+  function renderMeal(title,items){
+    const tot=items.reduce((a,x)=>({cal:a.cal+x.cal,p:a.p+x.p,f:a.f+x.f,c:a.c+x.c}),{cal:0,p:0,f:0,c:0});
+    let h=`<div style="margin-top:14px;padding:14px;background:var(--bg);border-radius:12px;border:1px solid var(--border)"><h4 style="margin-bottom:8px">${title}</h4>`;
+    items.forEach(it=>{
+      h+=`<div style="font-size:13px;margin-bottom:4px">• <b>${it.name}</b> — ${it.grams}г <span style="color:var(--muted)">(${it.cal} ккал)</span></div>`;
+    });
+    h+=`<div style="margin-top:8px;font-size:12px;color:var(--muted)">Итого: ${tot.cal} ккал · Б${tot.p} · Ж${tot.f} · У${tot.c}</div></div>`;
+    return h;
+  }
+
+  $('#menuResult').innerHTML=renderMeal('🌅 Завтрак',b)+renderMeal('☀️ Обед',l)+renderMeal('🌙 Ужин',d);
+}
+
+renderExtras();
+updateHeader();
+
+// Проверка дневника — если день сменился
+setInterval(()=>{
+  const key='diary_'+todayKey();
+  const cur=LS.get(key,null);
+  if(cur===null){state.diary=[];state.water=0;save();renderDiary();renderExtras()}
+},60000);
+</script>
+</body>
+</html>
